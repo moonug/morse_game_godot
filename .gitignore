@@ -1,0 +1,6 @@
+/.godot/
+.DS_Store
+._*
+__pycache__/
+high_scores.json
+telegram_archive.json

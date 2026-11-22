@@ -1,0 +1,44 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
+[application]
+
+config/name="Morse BBS"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Config="*res://autoload/Config.gd"
+Morse="*res://autoload/MorseDecoder.gd"
+Rhythm="*res://autoload/Rhythm.gd"
+Words="*res://autoload/WordGenerator.gd"
+HighScores="*res://autoload/HighScores.gd"
+GameState="*res://autoload/GameState.gd"
+Controller="*res://autoload/GameController.gd"
+TelegraphKey="*res://autoload/TelegraphKey.gd"
+Radio="*res://autoload/Radio.gd"
+
+[display]
+
+window/size/viewport_width=1024
+window/size/viewport_height=768
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
