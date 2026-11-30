@@ -8,7 +8,36 @@ same BBS/telegraph aesthetic, same word-decoding gameplay — new engine.
 1. Clone the repository: `git clone https://github.com/woohung/morse_game_godot.git`.
 2. Install **Godot 4.7.2 Standard**. In the Project Manager, import
    `morse_game_godot/project.godot`, open it, and press **F5**.
-3. Select **RADIO SCHOOL** with the arrow keys and Enter. Tap **Space** for
+3. Select ### Custom telegrams (optional)
+
+Add `telegrams.json` to the Godot user data folder and restart:
+
+| System | Default user data folder |
+|---|---|
+| Windows | `%APPDATA%\Godot\app_userdata\Morse BBS` |
+| macOS | `~/Library/Application Support/Godot/app_userdata/Morse BBS` |
+| Linux / Raspberry Pi | `${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Morse BBS` |
+
+```json
+[
+  {"id": "01", "text": "TEST MESSAGE"},
+  {"id": "02", "text": "SIGNAL RECEIVED", "featured": true}
+]
+```
+
+Use unique two-digit string IDs and text in uppercase, with single spaces
+between words and only characters from the game's Morse alphabet. Custom
+entries join the Telegrapher rotation, not the background ether. When
+available, featured entries are preferred in one draw in three. Keep IDs
+attached to their messages so archive entries remain valid.
+
+Missing file: only the original catalog is used. Invalid entries are skipped
+if at least one entry is valid. An unreadable, malformed, or wholly invalid
+file stops startup with an explanation and exit code 78. The kiosk waits for
+you to fix or remove the file and restart. Removing the file does not erase
+archive entries.
+
+**RADIO SCHOOL** with the arrow keys and Enter. Tap **Space** for
    a dot or hold it past about 0.3 seconds for a dash.
 
 No Python, no venv needed for this part — it's pure GDScript.

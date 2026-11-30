@@ -954,7 +954,7 @@ func _draw_nickname_input() -> void:
 			_ink_text(left, y + 19, "YOUR BEST IN THIS CLASS: %d %s. BEAT IT!" % [HighScores.points(best),
 				"TELEGRAMS" if GameState.mode == "telegram" else "WORDS"], small - 4, INK_GREEN)
 		if GameState.mode == "telegram":
-			_ink_text(left, y + 38, "TELEGRAM ARCHIVE: %d OF %d COLLECTED" % [HighScores.archive_of(call).size(), Radio.HISTORIC_TRAFFIC.size()], small - 4, INK_BLUE)
+			_ink_text(left, y + 38, "TELEGRAM ARCHIVE: %d OF %d COLLECTED" % [Words.collected_telegram_count(call), Words.telegram_count()], small - 4, INK_BLUE)
 	var sig_x := _ink_text(left, r.end.y - 12, "SIGNATURE OF EXAMINER:  ", small, Color(INK, 0.5))
 	_ink_text(sig_x, r.end.y - 12, "____________________", small, Color(INK, 0.5))
 	var adv := font.get_char_size(ord("M"), small).x
@@ -1391,7 +1391,7 @@ func _draw_game_dynamic() -> void:
 		var tg: Dictionary = GameState.telegrams[-1]
 		if tg.get("new", false):
 			_banner("DELIVERED: %s %s - NEW IN YOUR ARCHIVE (%d/%d)" % [tg.year, tg.source,
-				HighScores.archive_of(GameState.nickname).size(), Radio.HISTORIC_TRAFFIC.size()], Config.COLORS.amber)
+				Words.collected_telegram_count(GameState.nickname), Words.telegram_count()], Config.COLORS.amber)
 		elif tg.delivered:
 			_banner("TELEGRAM DELIVERED: %s %s" % [tg.year, tg.source], Config.COLORS.correct)
 		elif int(tg.sent) == int(tg.total):
@@ -1848,7 +1848,7 @@ func _draw_qsl_telegrams(left: float, width: float, top: float) -> void:
 		entries.append([Words.telegram[0], Words.telegram[1], Words.telegram[2],
 			"CUT OFF %d/%d" % [gs.message_sent, Words.telegram_words.size()], INK_RED])
 	_ink_text(left, top, "TELEGRAMS YOU SENT:", small, INK)
-	var arch := "YOUR ARCHIVE: %d / %d" % [HighScores.archive_of(gs.nickname).size(), Radio.HISTORIC_TRAFFIC.size()]
+	var arch := "YOUR ARCHIVE: %d / %d" % [Words.collected_telegram_count(gs.nickname), Words.telegram_count()]
 	_ink_text(left + width - arch.length() * adv, top, arch, small, INK_BLUE)
 	if entries.is_empty():
 		_ink_text(left + 21 * adv, top, "NONE", small, Color(INK, 0.5))
