@@ -48,7 +48,7 @@ and sends `DOWN` / `UP <seconds>` datagrams to `127.0.0.1:5005`.
 `autoload/TelegraphKey.gd` listens there and **starts the bridge itself** on
 Linux, and the bridge exits when the game does. The key acts exactly like
 SPACE: starts the round on the "connecting" screen, dot/dash in game and
-practice. Menus stay on the keyboard. The status bar shows `KEY ONLINE` when
+practice. Menus and callsign entry also work with the key (see below). The status bar shows `KEY ONLINE` when
 the bridge is alive.
 
 - On the first run from a fresh clone, open `project.godot` in the Godot
@@ -68,6 +68,44 @@ the bridge is alive.
   arguments in `TelegraphKey._start_bridge()`.
 - Disable the bridge: run Godot with `-- --no-key-bridge`.
 - Every key press is logged by the bridge (`key_bridge: DOWN` / `UP 0.1234`)
+  to Godot's stdout — `run_pi.sh` output, e.g. `/tmp/morse_godot.log`.
+
+## Key commands (Morse on the menus)
+
+The telegraph key (or SPACE) keys whole commands on the menu-like screens;
+each screen prints its codes. Letter timing is the same adaptive `Rhythm` as
+in play. Decoding commits after the inter-letter pause, so a command is
+keyed without a pause inside it, with a pause between its letters.
+
+| Screen | Code | Action |
+|---|---|---|
+| Main menu | `...` | START SHIFT |
+| | `.-.` | RADIO SCHOOL |
+| | `.-..` | STATION LOG |
+| | `........` (`HH`) | clear the pending menu input |
+| Class select | `-.` / `-..-` / `-` | NOVICE / EXTRA / TELEGRAPHER (starts) |
+| | `...-.-` or `-...` | back to menu |
+| Callsign | `A-Z` `0-9` `-` | type the callsign |
+| | `.-.-.` | CONFIRM |
+| | `........` | DELETE last character |
+| | `...-.-` | MENU (abort) |
+| Station log | `-` | next table |
+| | `...-.-` or `-...` | MENU |
+| Key check | Dot, dash, then another short press | calibrate and start on release |
+| | Hold 2 seconds and release | MENU |
+| During a shift | `........` (`HH`) | clear current letter input (like C) |
+| | `...-.-` (`SK`) twice within 10 seconds | abort without logging the shift score |
+| Radio school | `...-.-` | MENU |
+| | `-...-` | NEXT MODE (TAB) |
+| | `.-.-.` | REPLAY sound (by-ear mode, ENTER) |
+| | `........` (`HH`) | clear current letter input (like C) |
+| Main menu, shift, radio school | `.-...` (`AS`) | toggle the ether (like M) |
+| End of shift | Press after the skip prompt | show QSL early |
+| QSL | Dot / dash / hold 2 seconds and release | new shift / menu / station log |
+
+Key each prosign as one group (for example, eight dots without a letter
+pause for `HH`). Ctrl+Alt+Q and F11 stay keyboard-only.
+
   to Godot's stdout — `run_pi.sh` output, e.g. `/tmp/morse_godot.log`.
 
 ### Megohmmeter needle
