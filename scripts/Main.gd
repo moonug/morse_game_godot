@@ -17,6 +17,8 @@ const WORD_SLOT_COLS := 7
 const ALLOWED_NICK_CHARS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 const Logo := preload("res://scripts/MorseBbsLogo.gd")
+const PODCAST_WORDMARK: Texture2D = preload("res://assets/donasdoshlo-wordmark.png")
+const PODCAST_QR: Texture2D = preload("res://assets/donasdoshlo-qr.svg")
 const EasterEggScript := preload("res://scripts/EasterEgg.gd")
 const PaperTapeScript := preload("res://scripts/PaperTape.gd")
 ## VGA palette the BBS art is drawn for (index 0 is left transparent).
@@ -622,16 +624,18 @@ func _draw_static_screen() -> void:
 
 # ---------------------------------------------------------------- screens
 
-## The LinkmeetupBBS ANSI logo, centered, as colored half-block cells.
-func _draw_logo(top_row: int) -> void:
-	var w: int = Logo.ROWS[0][0].length()
-	var start_col := (cols - w) / 2
+## Fit the ANSI key and title as one artwork, without stretching the cells.
+func _draw_logo(area: Rect2) -> void:
+	var art_size := Vector2(Logo.ROWS[0][0].length() * CHAR_W, Logo.ROWS.size() * CHAR_H)
+	var art_scale := minf(1.0, minf(area.size.x / art_size.x, area.size.y / art_size.y))
+	var origin := (area.get_center() - art_size * art_scale / 2.0).round()
+	_ci.draw_set_transform(origin, 0.0, Vector2.ONE * art_scale)
 	for r in Logo.ROWS.size():
 		var glyphs: String = Logo.ROWS[r][0]
 		var fg: String = Logo.ROWS[r][1]
 		var bg: String = Logo.ROWS[r][2]
 		for i in glyphs.length():
-			var cell := Vector2(offset_x + (start_col + i) * CHAR_W, offset_y + (top_row + r) * CHAR_H)
+			var cell := Vector2(i * CHAR_W, r * CHAR_H)
 			var b := int(bg[i])
 			if b != 0:
 				_ci.draw_rect(Rect2(cell, Vector2(CHAR_W, CHAR_H)), VGA[b])
@@ -644,6 +648,21 @@ func _draw_logo(top_row: int) -> void:
 				_ci.draw_rect(Rect2(cell, Vector2(CHAR_W, CHAR_H / 2)), color)
 			elif ch == "▄":
 				_ci.draw_rect(Rect2(cell + Vector2(0, CHAR_H / 2), Vector2(CHAR_W, CHAR_H - CHAR_H / 2)), color)
+	_ci.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_podcast_card(left: float, center_y: float) -> float:
+	const PADDING := 16.0
+	const GAP := 8.0
+	var qr_size := PODCAST_QR.get_size()
+	var title_height := roundf(qr_size.x * PODCAST_WORDMARK.get_height() / PODCAST_WORDMARK.get_width())
+	var card_size := Vector2(qr_size.x, title_height + GAP + qr_size.y) + Vector2.ONE * 2.0 * PADDING
+	var card := Rect2(Vector2(left, roundf(center_y - card_size.y / 2.0)), card_size)
+	_draw_paper(card)
+	var content := card.position + Vector2.ONE * PADDING
+	_ci.draw_texture_rect(PODCAST_WORDMARK, Rect2(content, Vector2(qr_size.x, title_height)), false)
+	_ci.draw_texture_rect(PODCAST_QR, Rect2(content + Vector2(0, title_height + GAP), qr_size), false)
+	return card.end.x
 
 func _draw_main_menu() -> void:
 	draw_row(0, border_top(), Config.COLORS.border)
@@ -651,7 +670,12 @@ func _draw_main_menu() -> void:
 	var node := "NODE 1 - CP/M 2.2 - 64KB"
 	draw_text_at(cols - 2 - node.length(), 1, node, Config.COLORS.hint)
 	draw_row(2, sep_heavy(), Config.COLORS.border)
-	_draw_logo(3)
+	const ART_TOP_ROW := 3
+	var art_top := offset_y + ART_TOP_ROW * CHAR_H
+	var art_height := (ORDERS_TOP_ROW - 1 - ART_TOP_ROW) * CHAR_H
+	var art_left := _draw_podcast_card(offset_x + 2 * CHAR_W + 4, art_top + art_height / 2.0) + 2 * CHAR_W
+	var art_right := offset_x + (cols - 2) * CHAR_W
+	_draw_logo(Rect2(art_left, art_top, art_right - art_left, art_height))
 	draw_row(ORDERS_TOP_ROW - 1, sep_light(), Config.COLORS.border)
 	draw_row(ETHER_ROW - 1, sep_light(), Config.COLORS.border)
 	draw_status_bar()
