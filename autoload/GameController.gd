@@ -7,7 +7,7 @@ extends Node
 ## pattern isn't a character) and whether it matched the target.
 signal letter_decoded(letter: String, correct: bool)
 
-## A keyed practice command (SK, BT, AR) that the screen should act on.
+## A prosign recognized as a command instead of a gameplay letter.
 signal key_command(command: String)
 
 var current_sequence := ""
